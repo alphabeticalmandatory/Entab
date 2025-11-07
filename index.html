@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Checker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        #results {
+            margin-top: 20px;
+        }
+        .reachable {
+            color: green;
+        }
+        .not-reachable {
+            color: red;
+        }
+        .checking {
+            color: blue;
+        }
+    </style>
+</head>
+<body>
+    <h1>URL Status Checker</h1>
+    <button id="checkUrls">Check URLs</button>
+    <div id="results"></div>
+
+    <script>
+        const baseUrl = "https://tigm{{suffix}}.campuscare.cloud/";
+
+        async function checkUrl(suffix) {
+            const url = baseUrl.replace('{{suffix}}', suffix);
+            let resultHtml = `<span class="checking">Checking ${url}...</span><br>`;
+            document.getElementById('results').innerHTML += resultHtml; // Display URL being checked
+
+            try {
+                const response = await fetch(url);
+                if (response.status === 200) {
+                    resultHtml = `<span class="reachable">${url} is reachable (200)</span><br>`;
+                } else {
+                    resultHtml = `<span class="not-reachable">${url} returned status code ${response.status}</span><br>`;
+                }
+            } catch (error) {
+                resultHtml = `<span class="not-reachable">Error accessing ${url}: ${error}</span><br>`;
+            }
+
+            document.getElementById('results').innerHTML += resultHtml; // Display result
+        }
+
+        async function checkAllUrls() {
+            const requests = [];
+            for (let i = 97; i <= 122; i++) { // ASCII 'a' to 'z'
+                for (let j = 97; j <= 122; j++) {
+                    const suffix = String.fromCharCode(i) + String.fromCharCode(j);
+                    requests.push(checkUrl(suffix));
+                }
+            }
+
+            // Limit concurrency
+            const chunkSize = 10;
+            for (let i = 0; i < requests.length; i += chunkSize) {
+                await Promise.all(requests.slice(i, i + chunkSize));
+            }
+        }
+
+        document.getElementById('checkUrls').addEventListener('click', checkAllUrls);
+    </script>
+</body>
+</html>
